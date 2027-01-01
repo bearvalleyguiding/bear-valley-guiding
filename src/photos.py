@@ -1,5 +1,5 @@
 """Cuts the source photos to the sizes the pages use.
-Run: python3 src/photos.py <folder holding hero, blind, waterfowl, salmon and the camp photos front, side, kitchen, table>"""
+Run: python3 src/photos.py <folder holding hero, blind, waterfowl, salmon and the camp photos front, side, kitchen, table, fall>"""
 import sys
 from pathlib import Path
 from PIL import Image
@@ -34,7 +34,7 @@ print("lake", im.size)
 camp = {
     "camp-front": ("front", (0, 40, 1500, 1915), 1000),
     "camp-deck": ("side", (200, 260, 1480, 1860), 1000), "camp-kitchen": ("kitchen", (60, 130, 1480, 1905), 1000),
-    "camp-table": ("table", (60, 200, 1420, 1900), 1000),
+    "camp-table": ("table", (0, 0, 1500, 1875), 1000), "camp-fall": ("fall", (0, 430, 1500, 1630), 1400),
 }
 for name, (photo, box, wide) in camp.items():
     im = Image.open(next(src.glob(photo + ".*"))).convert("RGB").crop(box)

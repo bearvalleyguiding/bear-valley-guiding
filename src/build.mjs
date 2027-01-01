@@ -201,17 +201,20 @@ page('nova-scotia-black-bear-hunt.html', {
 ${facts([['Length', 'Two days'], ['Group', 'Up to four people'], ['Season', whole(hunt.season)], ['Price', price + ' per person, plus tax']])}
 <section style="padding-bottom:0"><div class="wrap"><h2>Watch how a trip goes</h2><p class="under">A minute and a half on booking, camp and the hunt.</p>
   <div class="film"><video src="video/bear-hunt.mp4" poster="img/bear-video.webp" width="1280" height="720" controls playsinline preload="none" aria-label="How a bear hunt with us works"><track kind="captions" src="video/bear-hunt.vtt" srclang="en" label="English"></video><button type="button" hidden aria-label="Play the video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg></button></div></div></section>
-<section><div class="wrap"><h2>How the hunt works</h2><div class="steps">
+<section><div class="wrap split">
+  <div><h2>How the hunt works</h2><div class="steps">
     <div><h3>Before you come</h3><p>Sam and Lee place the barrels and keep them baited ahead of your hunt.</p></div>
     <div><h3>In the blind</h3><p>You hunt from a ground blind within sight of the barrel. Plan on long, quiet sits. Dress for cold and damp, because you won’t be moving much.</p></div>
     <div><h3>Back at camp</h3><p>Supper is cooked for you, and you sleep in the cabin with your group. Then you go out again.</p></div>
-  </div></div></section>
+  </div></div>
+  <div data-reveal>${img('camp-fall.webp', 'Seen from behind, a hunter in an orange vest and cap walks through fallen leaves toward the red cabin, carrying a gun', 1400, 1120)}</div>
+</div></section>
 <section style="padding-top:0" id="camp"><div class="wrap">
   <div class="opener"><h2>Where you’ll stay</h2><p>This is our camp. It’s a small cabin in the woods with a kitchen, a wood stove and a covered deck.</p></div>
   <div class="three">
     <figure data-reveal>${img('camp-deck.webp', 'The side of the red cabin, with chairs, a cooler and a barbecue on the covered deck', 1000, 1250)}<h3>The deck</h3><p>It’s covered, so there’s a dry place to sit when it rains.</p></figure>
     <figure data-reveal>${img('camp-kitchen.webp', 'The camp kitchen, with blue cupboards, cast iron pans on the wall and a big pot on the wood stove', 1000, 1250)}<h3>The kitchen</h3><p>Your meals get cooked here.</p></figure>
-    <figure data-reveal>${img('camp-table.webp', 'A red kitchen table and yellow chairs by the window, with the wood stove in front', 1000, 1250)}<h3>The table</h3><p>You eat here with your group, a few steps from the wood stove.</p></figure>
+    <figure data-reveal>${img('camp-table.webp', 'A wood stove with a pot on top, cast iron pans on the wall, and a red table with yellow chairs by the window', 1000, 1250)}<h3>The table</h3><p>You eat here with your group, a few steps from the wood stove.</p></figure>
   </div>
 </div></section>
 <section class="ground"><div class="wrap">
