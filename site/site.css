@@ -151,6 +151,13 @@ section{padding-block:var(--section)}
 .lists li{padding:14px 0;border-top:1px solid #c9cdd7;color:var(--ink)}
 .lists li small{display:block;color:var(--muted);font-size:16px;line-height:1.45}
 
+/* video */
+.film{position:relative;border-radius:24px;overflow:hidden;background:var(--ink)}
+.film video{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.film button{position:absolute;inset:0;width:100%;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:var(--ink)}.film button[hidden]{display:none}
+.film button svg{width:clamp(68px,8vw,104px);padding:clamp(14px,1.7vw,22px);background:#fff;border-radius:50%;transition:transform .35s var(--ease)}
+.film button:hover svg{transform:scale(1.06)}.film button:focus-visible{outline-offset:-8px;outline-color:#fff;border-radius:24px}
+
 /* contact */
 .under{margin:12px 0 26px;max-width:60ch}
 .booking{background:#fff;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:18px;padding:clamp(20px,3vw,40px)}

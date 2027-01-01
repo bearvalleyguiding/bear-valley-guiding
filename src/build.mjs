@@ -150,10 +150,12 @@ const rules = rows => `<ul class="rules">${rows.map(([a, b]) => `<li><h3>${a}</h
 page('bear.html', {
   title: 'Black bear hunt, Nova Scotia',
   desc: 'A two-day guided black bear hunt in Nova Scotia. Ground blinds over baited barrel sites, cabin lodging and meals included.',
-  search: 'The bear hunt page in a hunting guide website draft: the two-day Nova Scotia black bear hunt, how it works, and the season and licence rules to know.',
+  search: 'The bear hunt page in a hunting guide website draft: the two-day Nova Scotia black bear hunt, a short video, how it works, and the season and licence rules to know.',
 }, `${tripTop('bear', 'A ground blind covered in spruce boughs, looking across a mossy clearing toward a steel barrel', 'Black bear', 'Nova Scotia',
   '<p class="lead">You sit in a ground blind over a baited barrel site, with a guide who set it up.</p>', 'Ask about dates')}
 ${facts([['Length', 'Two days'], ['Group', 'Up to four people'], ['Season', whole(hunt.season)], ['Price', price + ' per person, plus tax']])}
+<section style="padding-bottom:0"><div class="wrap"><h2>Watch how a trip goes</h2><p class="under">A minute and a half on booking, camp and the hunt.</p>
+  <div class="film"><video src="video/bear-hunt.mp4" poster="img/bear-video.webp" width="1280" height="720" controls playsinline preload="none" aria-label="How a bear hunt with us works"><track kind="captions" src="video/bear-hunt.vtt" srclang="en" label="English"></video><button type="button" hidden aria-label="Play the video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg></button></div></div></section>
 <section><div class="wrap split">
   <div><h2>How the hunt works</h2><div class="steps">
     <div><h3>Before you come</h3><p>Sam and Lee place the barrels and keep them baited ahead of your hunt.</p></div>

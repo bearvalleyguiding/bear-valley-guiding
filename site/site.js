@@ -42,6 +42,15 @@
     show();
   }
 
+  // Video: one big play button until it starts, then the browser's own controls
+  const film = $('.film');
+  if (film) {
+    const video = $('video', film), play = $('button', film);
+    play.hidden = false; video.controls = false;
+    play.addEventListener('click', () => { video.play(); video.focus(); });
+    video.addEventListener('play', () => { play.hidden = true; video.controls = true; });
+  }
+
   // Booking calendar. The button stays if a host won't show other sites inside a page (the draft preview is one).
   const booking = $('.booking');
   if (booking) {
