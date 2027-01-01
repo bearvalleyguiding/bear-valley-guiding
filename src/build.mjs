@@ -255,12 +255,12 @@ page('bear-hunt-prices.html', {
 page('contact.html', {
   title: 'Book a Nova Scotia Bear Hunt | Bear Valley Guiding',
   schema: [business, trail('Book now', to.contact)],
-  desc: `Book a guided black bear hunt in Nova Scotia. Email ${email} with your dates and group size, or pick a time for a 30 minute call.`,
+  desc: `Book a guided black bear hunt in Nova Scotia. Email ${email} with your dates and group size, or book a 30 minute meeting on Google Meet.`,
 }, `<section class="plain"><div class="wrap opener"><h1>Email us or book a call</h1><p>Both go to Sam and Lee. Use whichever is easier for you, and they’ll sort out your dates with you.</p></div></section>
 <section style="padding-top:0"><div class="wrap ways">
   <div class="way lake" id="email"><h2>Send an email</h2><a class="address" href="${write}">${email}</a>
     <div class="row"><a class="btn" href="${write}">Write the email</a><button class="btn glass" type="button" id="copy" data-copy="${email}" hidden>Copy the address</button></div></div>
-  <div class="way call" id="call"><h2>Book a call</h2><p>Pick a time below for a 30 minute call.</p>
+  <div class="way call" id="call"><h2>Book a discovery call</h2><p>It’s a 30 minute meeting with Sam or Lee on Google Meet. Pick a time below and the link comes with your booking.</p>
     <div class="booking" data-src="${call.embed}"><a class="btn" href="${call.link}">See open times</a></div>
     <p class="alt">Calendar not loading? <a href="${call.link}">Open the booking page</a></p></div>
   <div class="way tell"><h2>What we’ll ask you</h2><ul><li>When you’d like to come<small>We hunt from mid-September to the end of October.</small></li><li>How many of you there are<small>Four people is the most we take at once.</small></li><li>Where you’re coming from<small>You need a different licence if you live outside Nova Scotia.</small></li></ul><p>An email or a call doesn’t hold your dates. We hold them once your waivers are signed and your deposit is in.</p></div>

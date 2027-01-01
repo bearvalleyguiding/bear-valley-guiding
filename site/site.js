@@ -55,7 +55,7 @@
   const booking = $('.booking');
   if (booking) {
     const frame = document.createElement('iframe');
-    frame.title = 'Calendar for booking a 30 minute call';
+    frame.title = 'Calendar for booking a 30 minute meeting on Google Meet';
     document.addEventListener('securitypolicyviolation', e => {
       if (!/^(frame|child|default)-src/.test(e.effectiveDirective)) return;
       frame.remove(); booking.classList.remove('live');
