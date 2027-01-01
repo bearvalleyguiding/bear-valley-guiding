@@ -1,37 +1,27 @@
 {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-  // Trips drop-down and phone menu
-  const drop = $('.drop'), dropBtn = drop && $('button', drop), nav = $('.nav'), menu = $('.menu');
-  const setDrop = on => { drop.classList.toggle('open', on); dropBtn.setAttribute('aria-expanded', on); };
+  // Phone menu
+  const nav = $('.nav'), menu = $('.menu');
   const setMenu = on => { nav.classList.toggle('open', on); menu.setAttribute('aria-expanded', on); menu.textContent = on ? 'Close' : 'Menu'; };
-  dropBtn.addEventListener('click', () => setDrop(!drop.classList.contains('open')));
   menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
-  document.addEventListener('click', e => { if (!drop.contains(e.target)) setDrop(false); if (!e.target.closest('.head')) setMenu(false); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (drop.classList.contains('open')) dropBtn.focus(); setDrop(false); setMenu(false); } });
+  document.addEventListener('click', e => { if (!e.target.closest('.head')) setMenu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (nav.classList.contains('open')) menu.focus(); setMenu(false); } });
   nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
 
   // Season board
   const cal = $('.cal');
   if (cal) {
     const names = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-    const months = $$('.months button'), bars = $$('.bar'), title = $('#m-title'), text = $('#m-text'), link = $('#m-link');
-    const say = m => {
-      const on = bars.find(b => m >= +b.dataset.a && m <= +b.dataset.b), trip = on && on.dataset.trip;
-      if (trip === 'bear') return [m === 9 ? 'Bear hunts start mid-month' : 'Bear hunts',
-        'This is the trip we book now. Our bear hunts run from mid-September to the end of October.', 'See the bear hunt', 'bear.html'];
-      if (trip === 'waterfowl') return [m === 1 ? 'Ducks until mid-month' : 'Ducks and geese',
-        'We plan to run waterfowl hunts from November to mid-January. Leave your name and we will tell you when they open.', 'See the waterfowl trip', 'waterfowl.html'];
-      if (trip === 'salmon') return [m === 4 ? 'Salmon trips start mid-month' : 'Salmon fishing',
-        'We plan to run New Brunswick fly fishing trips from mid-April to the end of August. Leave your name and we will tell you when they open.', 'See the salmon trip', 'salmon.html'];
-      return ['Nothing is running', 'This is a good month to ask about fall bear dates.', 'Ask about dates', 'contact.html'];
-    };
+    const months = $$('.months button'), bar = $('.bar'), title = $('#m-title'), text = $('#m-text'), link = $('#m-link');
     const pick = m => {
+      const on = m >= +bar.dataset.a && m <= +bar.dataset.b;
       months.forEach((b, i) => b.setAttribute('aria-pressed', i + 1 === m));
-      bars.forEach(b => b.classList.toggle('off', m < +b.dataset.a || m > +b.dataset.b));
-      const [t, p, l, h] = say(m);
-      title.textContent = names[m - 1] + ': ' + t[0].toLowerCase() + t.slice(1);
-      text.innerHTML = p.replace(/mid-\w+/g, '<span class="nb">$&</span>'); link.textContent = l; link.href = h;
+      bar.classList.toggle('off', !on);
+      title.textContent = names[m - 1] + ': ' + (!on ? 'no hunts' : m === 9 ? 'bear hunts start mid-month' : 'bear hunts');
+      text.innerHTML = on ? 'Our hunts run from <span class="nb">mid-September</span> to the end of October.' : 'This is a good month to ask about fall dates.';
+      link.textContent = on ? 'See the bear hunt' : 'Ask about dates';
+      link.href = on ? 'bear.html' : 'contact.html';
     };
     months.forEach((b, i) => b.addEventListener('click', () => pick(i + 1)));
     pick(9);
@@ -68,10 +58,6 @@
   // Inquiry form. While this is a draft it sends nothing and says so.
   const form = $('form');
   if (form) {
-    const want = location.hash.slice(1), trip = $('#trip');
-    if ([...trip.options].some(o => o.value === want)) trip.value = want;
-    // Calls are for the bear hunt, so the trips that aren't open yet go straight to the form
-    if (want === 'waterfowl' || want === 'salmon') addEventListener('load', () => $('#form').scrollIntoView());
     form.addEventListener('submit', e => {
       if (!document.documentElement.hasAttribute('data-draft')) return;
       e.preventDefault();

@@ -8,3 +8,28 @@
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Bear hunts only for now. Links to the other trip pages go to the home page.
+[[redirects]]
+  from = "/waterfowl.html"
+  to = "/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/waterfowl"
+  to = "/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/salmon.html"
+  to = "/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/salmon"
+  to = "/"
+  status = 302
+  force = true
