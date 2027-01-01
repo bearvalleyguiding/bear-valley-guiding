@@ -21,7 +21,7 @@
       title.textContent = names[m - 1] + ': ' + (!on ? 'no hunts' : m === 9 ? 'bear hunts start mid-month' : 'bear hunts');
       text.innerHTML = on ? 'Our hunts run from <span class="nb">mid-September</span> to the end of October.' : 'This is a good month to ask about fall dates.';
       link.textContent = on ? 'See the bear hunt' : 'Ask about dates';
-      link.href = on ? 'bear.html' : 'contact.html';
+      link.href = on ? '/nova-scotia-black-bear-hunt' : '/contact';
     };
     months.forEach((b, i) => b.addEventListener('click', () => pick(i + 1)));
     pick(9);
@@ -64,12 +64,16 @@
     frame.src = booking.dataset.src;
   }
 
-  // Inquiry form. While this is a draft it sends nothing and says so.
+  // Message form. With data-mail-form on <html>, it opens the visitor's email app with the message filled in.
+  // Once form detection is on in Netlify, take data-mail-form off and Netlify collects the messages instead.
   const form = $('form');
   if (form) {
     form.addEventListener('submit', e => {
-      if (!document.documentElement.hasAttribute('data-draft')) return;
+      if (!document.documentElement.hasAttribute('data-mail-form')) return;
       e.preventDefault();
+      const lines = $$('input:not([type=hidden]),textarea', form).filter(i => i.name !== 'company' && i.value)
+        .map(i => i.labels[0].textContent.replace(/\s*\(.*\)/, '') + ': ' + i.value);
+      location.href = 'mailto:hello@bearvalleyguiding.ca?subject=' + encodeURIComponent('Bear hunt dates') + '&body=' + encodeURIComponent(lines.join('\r\n'));
       const s = $('.sent'); s.hidden = false; s.focus();
     });
   }

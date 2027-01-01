@@ -42,18 +42,61 @@ const call = {
   embed: 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ2KMie5CKn84lSJAxMLuDfL8QFrytfyB7Gs1wIV6WRVL5l1VT5ct4NL5oaXVfTtiy-29LwQKz9L?gv=true',
 };
 
+/* ---------- search engines ---------- */
+// Addresses on the site. Each page is a file with the same name plus .html, and Netlify serves it without the .html.
+const site = 'https://bearvalleyguiding.ca', to = { hunt: '/nova-scotia-black-bear-hunt', prices: '/bear-hunt-prices', contact: '/contact' };
+const area = { '@type': 'AdministrativeArea', name: 'Kings County, Nova Scotia, Canada' };
+const business = {
+  '@type': 'LocalBusiness', '@id': site + '/#business', name: 'Bear Valley Guiding', url: site + '/', email,
+  description: 'Two-day guided black bear hunts in Kings County, Nova Scotia, with cabin lodging and meals included.',
+  logo: site + '/img/logo.png', image: site + '/img/share.jpg', priceRange: `${price} CAD per person`, currenciesAccepted: 'CAD',
+  address: { '@type': 'PostalAddress', addressRegion: 'NS', addressCountry: 'CA' }, areaServed: area,
+  employee: ['Sam Bishop', 'Lee Veinotte'].map(name => ({ '@type': 'Person', name, jobTitle: 'Hunting guide' })),
+  memberOf: { '@type': 'Organization', name: 'Nova Scotia Guides Association', url: 'https://www.nsguides.ca/' },
+};
+const website = { '@type': 'WebSite', '@id': site + '/#website', name: 'Bear Valley Guiding', url: site + '/', inLanguage: 'en-CA', publisher: { '@id': business['@id'] } };
+const trail = (name, path) => ({ '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], [name, path]].map(([n, p], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: site + p })) });
+const service = {
+  '@type': 'Service', '@id': site + to.hunt + '#hunt', name: 'Two-day guided black bear hunt', serviceType: 'Guided black bear hunting', url: site + to.hunt,
+  description: 'A two-day guided black bear hunt in Nova Scotia from a ground blind over bait, for up to four hunters, with a cabin bunk and cooked meals.',
+  provider: { '@id': business['@id'] }, areaServed: area, image: site + '/img/share.jpg',
+  offers: { '@type': 'Offer', url: site + to.prices, price: hunt.each, priceCurrency: 'CAD',
+    priceSpecification: { '@type': 'UnitPriceSpecification', price: hunt.each, priceCurrency: 'CAD', unitText: 'person', valueAddedTaxIncluded: false } },
+};
+const video = {
+  '@type': 'VideoObject', name: 'How a guided bear hunt in Nova Scotia works', uploadDate: '2027-01-01T16:35:00-04:00', duration: 'PT1M37S', inLanguage: 'en-CA',
+  description: 'Booking, waivers, packing, the cabin, the blind and what happens after the hunt, from Sam Bishop and Lee Veinotte of Bear Valley Guiding.',
+  thumbnailUrl: site + '/img/bear-video.webp', contentUrl: site + '/video/bear-hunt.mp4', publisher: { '@id': business['@id'] },
+};
+const pages = []; // goes into sitemap.xml
+
 /* ---------- page shell ---------- */
-const page = (file, { title, desc, search }, body) => {
-  const cur = id => file === id + '.html' ? ' aria-current="page"' : '';
+// A page with no `schema` is kept out of search engines, which suits thank-you pages.
+const page = (file, { title, desc, schema }, body) => {
+  const path = '/' + file.replace(/(index)?\.html$/, ''), cur = p => path === p ? ' aria-current="page"' : '';
+  if (schema) pages.push(path);
+  const found = !schema ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${site + path}">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bear Valley Guiding">
+<meta property="og:locale" content="en_CA">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${desc}">
+<meta property="og:url" content="${site + path}">
+<meta property="og:image" content="${site}/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A black bear in misty water at sunrise, with the Bear Valley Guiding name">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': schema })}</script>`;
   save(file, `<!DOCTYPE html>
-<html lang="en-CA" data-draft>
+<html lang="en-CA" data-mail-form>
 <head>
 <meta charset="utf-8">
 <title>${title}</title>
-<meta name="claude:search" content="${search}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="${desc}">
-<meta name="robots" content="noindex">
+${found}
 <meta name="theme-color" content="#f2f3f6">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/InstrumentSans-Regular.ttf" as="font" type="font/ttf" crossorigin>
@@ -62,13 +105,13 @@ const page = (file, { title, desc, search }, body) => {
 <body${file === 'index.html' ? ' class="clear at-hero"' : ''}>
 <a class="skip" href="#main">Skip to the page</a>
 <header class="head"><div class="wrap">
-  <a class="brand" href="index.html">${mark}<span><b>Bear Valley</b>Guiding</span></a>
+  <a class="brand" href="/">${mark}<span><b>Bear Valley</b>Guiding</span></a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
   <nav class="nav" id="nav" aria-label="Main">
-    <a href="bear.html"${cur('bear')}>Bear hunt</a>
-    <a href="prices.html"${cur('prices')}>Prices</a>
-    <a href="index.html#guides">Guides</a>
-    <a class="btn small" href="contact.html"${cur('contact')}>Ask about dates</a>
+    <a href="${to.hunt}"${cur(to.hunt)}>Bear hunt</a>
+    <a href="${to.prices}"${cur(to.prices)}>Prices</a>
+    <a href="/#guides">Guides</a>
+    <a class="btn small" href="${to.contact}"${cur(to.contact)}>Ask about dates</a>
   </nav>
 </div></header>
 <main id="main">
@@ -76,13 +119,13 @@ ${body}
 </main>
 <footer class="foot"><div class="wrap">
   <div class="cols">
-    <div><a class="brand" href="index.html">${mark}<span><b>Bear Valley</b>Guiding</span></a><p>Guided black bear hunts in Kings County, Nova Scotia.</p>${assoc}</div>
-    <div><h3>The hunt</h3><ul><li><a href="bear.html">How it works</a></li><li><a href="prices.html">Prices</a></li></ul></div>
-    <div><h3>Contact</h3><ul><li><span class="todo">Phone to add</span></li><li style="margin-top:8px">${mail}</li></ul></div>
+    <div><a class="brand" href="/">${mark}<span><b>Bear Valley</b>Guiding</span></a><p>Guided black bear hunts in Kings County, Nova Scotia.</p>${assoc}</div>
+    <div><h3>The hunt</h3><ul><li><a href="${to.hunt}">How it works</a></li><li><a href="${to.prices}">Prices</a></li></ul></div>
+    <div><h3>Contact</h3><ul><li>${mail}</li></ul></div>
   </div>
-  <p class="small">Website draft. The photos of Sam and Lee are real. The rest are generated stand-ins until the real ones come in.</p>
+  <p class="small">The photos of Sam and Lee are real. The scenery and camp photos are generated stand-ins until ours are ready.</p>
 </div></footer>
-<div class="bar-phone">${file === 'prices.html' ? '<a class="btn ghost" href="bear.html">The bear hunt</a>' : '<a class="btn ghost" href="prices.html">Prices</a>'}<a class="btn" href="${file === 'contact.html' ? '#form">Send a message' : 'contact.html">Ask about dates'}</a></div>
+<div class="bar-phone">${path === to.prices ? `<a class="btn ghost" href="${to.hunt}">The bear hunt</a>` : `<a class="btn ghost" href="${to.prices}">Prices</a>`}<a class="btn" href="${path === to.contact ? '#form">Send a message' : to.contact + '">Ask about dates'}</a></div>
 <script src="site.js"></script>
 </body>
 </html>
@@ -92,21 +135,21 @@ ${body}
 const img = (name, alt, w, h, lazy = true) => `<img src="img/${name}" alt="${alt}" width="${w}" height="${h}"${lazy ? ' loading="lazy" decoding="async"' : ' fetchpriority="high"'}>`;
 const photo = (wide, tall, alt, w, h) => `<picture><source media="(max-width:860px)" srcset="img/${tall}"><img src="img/${wide}" alt="${alt}" width="${w}" height="${h}" fetchpriority="high"></picture>`;
 const tripTop = (id, alt, name, where, lead, button) => `<section class="trip-top"><div class="wrap">
-  <h1>${name} <span>${where}</span></h1><div>${lead}<a class="btn" href="contact.html">${button}</a></div></div>
+  <h1>${name} <span>${where}</span></h1><div>${lead}<a class="btn" href="${to.contact}">${button}</a></div></div>
   ${photo(`${id}-wide.webp`, `${id}-tall.webp`, alt, 2100, 900)}
 </section>`;
 
 /* ---------- home ---------- */
 const at = (m, d) => ((m - 1 + (d - 1) / 30.5) / 12 * 100).toFixed(1) + '%';
 page('index.html', {
-  title: 'Bear Valley Guiding',
-  desc: 'Guided black bear hunts in Kings County, Nova Scotia with Sam Bishop and Lee Veinotte. Two days, small groups, cabin lodging and camp-cooked meals.',
-  search: 'Website draft for a hunting guide service: two-day black bear hunts in Nova Scotia. Shows what is included, a month by month season board, the two guides and prices. Clean, light look led by a photo of a bear in misty water.',
+  title: 'Guided Black Bear Hunts in Nova Scotia | Bear Valley Guiding',
+  desc: 'Two-day guided black bear hunts in Kings County, Nova Scotia with Sam Bishop and Lee Veinotte. Up to four hunters, with the cabin and meals included.',
+  schema: [business, website],
 }, `<section class="hero">
   ${photo('hero-wide.webp', 'hero-tall.webp', 'A black bear wading through still, misty water at sunrise, with spruce and red maples on the shore behind it', 2400, 1350)}
   <div class="wrap"><h1>Black bear hunts in Nova&nbsp;Scotia</h1>
     <p class="lead">Two-day guided hunts in the Kings County area with Sam Bishop and Lee Veinotte. You hunt in a small group, sleep in the cabin and eat at camp.</p>
-    <div class="row"><a class="btn" href="contact.html">Ask about dates</a><a class="btn glass" href="bear.html">See the hunt</a></div></div>
+    <div class="row"><a class="btn" href="${to.contact}">Ask about dates</a><a class="btn glass" href="${to.hunt}">See the hunt</a></div></div>
 </section>
 <div class="strip"><div class="wrap">${assoc}</div></div>
 
@@ -127,7 +170,7 @@ page('index.html', {
       <div class="scale" aria-hidden="true">${[...'JFMAMJJASOND'].map(l => `<span>${l}</span>`).join('')}</div>
       <div class="lane"><b>Black bear<small>Nova Scotia</small></b><div class="track"><span class="bar" data-a="9" data-b="10" style="--c:var(--bark);--from:${at(9, 14)};--to:${at(11, 1)}">Fall</span></div></div>
     </div>
-    <div class="answer" aria-live="polite"><div><h3 id="m-title">September: bear hunts start mid-month</h3><p id="m-text">Our hunts run from mid-September to the end of October.</p></div><a class="btn" id="m-link" href="bear.html">See the bear hunt</a></div>
+    <div class="answer" aria-live="polite"><div><h3 id="m-title">September: bear hunts start mid-month</h3><p id="m-text">Our hunts run from mid-September to the end of October.</p></div><a class="btn" id="m-link" href="${to.hunt}">See the bear hunt</a></div>
   </div>
   <p class="note">These are our hunt dates, set inside the province’s 2026 season. The province sets new dates every year, and we confirm them before you book.</p>
 </div></section>
@@ -140,18 +183,18 @@ page('index.html', {
   </div>
 </div></section>
 
-<section class="band lake"><div class="wrap"><h2>${price}</h2><p><b>Per person, for a two-day bear hunt</b>Guiding, the cabin and your meals are in the price. Prices are in Canadian dollars, and tax is on top.</p><a class="btn" href="prices.html">See prices</a></div></section>`);
+<section class="band lake"><div class="wrap"><h2>${price}</h2><p><b>Per person, for a two-day bear hunt</b>Guiding, the cabin and your meals are in the price. Prices are in Canadian dollars, and tax is on top.</p><a class="btn" href="${to.prices}">See prices</a></div></section>`);
 
 /* ---------- the hunt ---------- */
 const whole = t => t.replace(/mid-\w+/i, w => `<span class="nb">${w}</span>`); // keeps "mid-September" on one line
 const facts = rows => `<dl class="facts"><div class="wrap">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</div></dl>`;
 const rules = rows => `<ul class="rules">${rows.map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join('')}</ul>`;
 
-page('bear.html', {
-  title: 'Black bear hunt, Nova Scotia',
-  desc: 'A two-day guided black bear hunt in Nova Scotia. Ground blinds over baited barrel sites, cabin lodging and meals included.',
-  search: 'The bear hunt page in a hunting guide website draft: the two-day Nova Scotia black bear hunt, a short video, how it works, and the season and licence rules to know.',
-}, `${tripTop('bear', 'A ground blind covered in spruce boughs, looking across a mossy clearing toward a steel barrel', 'Black bear', 'Nova Scotia',
+page('nova-scotia-black-bear-hunt.html', {
+  title: 'Two-Day Nova Scotia Black Bear Hunt Over Bait | Bear Valley',
+  desc: 'Hunt Nova Scotia black bear from a ground blind over bait. Two days with a guide, a cabin bunk and cooked meals. See the season and the rules.',
+  schema: [service, video, business, trail('Nova Scotia black bear hunt', to.hunt)],
+}, `${tripTop('bear', 'A ground blind covered in spruce boughs, looking across a mossy clearing toward a steel barrel', 'Black bear hunt', 'Nova Scotia',
   '<p class="lead">You sit in a ground blind over a baited barrel site, with a guide who set it up.</p>', 'Ask about dates')}
 ${facts([['Length', 'Two days'], ['Group', 'Up to four people'], ['Season', whole(hunt.season)], ['Price', price + ' per person, plus tax']])}
 <section style="padding-bottom:0"><div class="wrap"><h2>Watch how a trip goes</h2><p class="under">A minute and a half on booking, camp and the hunt.</p>
@@ -173,17 +216,17 @@ ${facts([['Length', 'Two days'], ['Group', 'Up to four people'], ['Season', whol
     ['Hunting with a guide', 'Visiting hunters must be supervised by a registered guide, or by a resident with a special permit to guide.'],
   ])}
 </div></section>
-<section class="band lake"><div class="wrap"><h2>${price}</h2><p><b>Per person for two days, plus tax</b>Tell us when you’d like to come and how many are in your group.</p><a class="btn" href="contact.html">Ask about dates</a></div></section>`);
+<section class="band lake"><div class="wrap"><h2>${price}</h2><p><b>Per person for two days, plus tax</b>Tell us when you’d like to come and how many are in your group.</p><a class="btn" href="${to.contact}">Ask about dates</a></div></section>`);
 
 /* ---------- prices ---------- */
-page('prices.html', {
-  title: 'Prices',
-  desc: `The two-day black bear hunt is ${price} per person in Canadian dollars, with guiding, cabin lodging and meals included.`,
-  search: `Prices page in a hunting guide website draft: ${price} per person for the two-day bear hunt, a group total counter, and what the price covers.`,
-}, `<section class="plain"><div class="wrap opener"><h1>Prices</h1><p>The price is per person, in Canadian dollars, for two days. Tax is added on top.</p></div></section>
+page('bear-hunt-prices.html', {
+  title: `Nova Scotia Bear Hunt Prices: ${price} a Person | Bear Valley`,
+  desc: `A two-day guided black bear hunt in Nova Scotia is ${price} CAD per person, plus tax. Guiding, the cabin and your meals are all in the price.`,
+  schema: [service, business, trail('Bear hunt prices', to.prices)],
+}, `<section class="plain"><div class="wrap opener"><h1>Bear hunt prices</h1><p>The price is per person, in Canadian dollars, for two days. Tax is added on top.</p></div></section>
 <section style="padding-top:0"><div class="wrap">
   <div class="figure"><div class="lake"><strong>${price}</strong><p>Two-day black bear hunt, per person, plus tax</p></div>
-    <div class="calc"><h2>How many in your group?</h2><div class="step" data-each="${hunt.each}"><button type="button" aria-label="One fewer person">−</button><output aria-live="polite">2 people</output><button type="button" aria-label="One more person">+</button></div><p class="sum"><b id="total">${money(hunt.each * 2)}</b> for the group, plus tax</p><a class="btn" href="contact.html">Ask about dates</a></div></div>
+    <div class="calc"><h2>How many in your group?</h2><div class="step" data-each="${hunt.each}"><button type="button" aria-label="One fewer person">−</button><output aria-live="polite">2 people</output><button type="button" aria-label="One more person">+</button></div><p class="sum"><b id="total">${money(hunt.each * 2)}</b> for the group, plus tax</p><a class="btn" href="${to.contact}">Ask about dates</a></div></div>
 </div></section>
 <section class="ground"><div class="wrap lists">
   <div><h2>In the price</h2><ul><li>Two days of guided hunting</li><li>A ground blind on a baited barrel site</li><li>Your bunk in the cabin</li><li>Meals cooked at camp</li></ul></div>
@@ -193,15 +236,15 @@ page('prices.html', {
 /* ---------- contact ---------- */
 const keep = String.raw`<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>`;
 page('contact.html', {
-  title: 'Ask about dates',
+  title: 'Book a Nova Scotia Bear Hunt | Bear Valley Guiding',
+  schema: [business, trail('Ask about dates', to.contact)],
   desc: 'Book a 30 minute call with Sam or Lee about a guided black bear hunt in Nova Scotia, or send a message with your dates and group size.',
-  search: 'Contact page in a hunting guide website draft: a calendar for booking a 30 minute call, then an inquiry form for month and group size. The draft form sends nothing.',
 }, `<section class="plain"><div class="wrap opener"><h1>Ask about dates</h1><p>Book a 30 minute call with Sam or Lee, or send a message and one of them will get back to you.</p></div></section>
 <section style="padding-top:0" id="call"><div class="wrap"><h2>Book a call</h2><p class="under">A call doesn’t hold your dates. We hold them once your waivers are signed and your deposit is in.</p>
   <div class="booking" data-src="${call.embed}"><p>Pick a time on our booking page.</p><a class="btn" href="${call.link}">See open times</a></div>
   <p class="alt">Calendar not loading? <a href="${call.link}">Open the booking page</a></p></div></section>
 <section style="padding-top:0" id="form"><div class="wrap"><h2>Send a message</h2><p class="under">Tell us roughly when you’d like to come and how many of you there are.</p></div><div class="wrap split">
-  <form name="inquiry" method="POST" action="thanks.html" data-netlify="true" netlify-honeypot="company">
+  <form name="inquiry" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="company">
     <input type="hidden" name="form-name" value="inquiry">
     <p class="hp" aria-hidden="true"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
     <div class="full"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required></div>
@@ -210,15 +253,20 @@ page('contact.html', {
     <div><label for="month">When <small>(roughly)</small></label><input id="month" name="month" placeholder="Late September"></div>
     <div><label for="people">How many people <small>(up to four)</small></label><input id="people" name="people" type="number" inputmode="numeric" min="1" max="4" value="2"></div>
     <div class="full"><label for="note">Anything we should know <small>(optional)</small></label><textarea id="note" name="note" placeholder="Hunted bear before? Coming from out of province?"></textarea></div>
-    <p class="sent full" tabindex="-1" role="status" hidden>This is a draft, so nothing was sent. On the live site this goes to Sam and Lee.</p>
+    <p class="sent full" tabindex="-1" role="status" hidden>Your email app should open with this message ready to send. If it doesn’t, write to ${mail}.</p>
     <div class="full"><button class="btn" type="submit">Send to Sam and Lee</button></div>
   </form>
   <div class="side">${img('cabin-land.webp', 'The cabin at dusk with lit windows', 1200, 800)}
-    <dl><dt>Phone</dt><dd><span class="todo">Number to add</span></dd><dt>Email</dt><dd>${mail}</dd><dt>Where</dt><dd>Kings County, Nova Scotia</dd></dl></div>
+    <dl><dt>Email</dt><dd>${mail}</dd><dt>Where</dt><dd>Kings County, Nova Scotia</dd></dl></div>
 </div></section>${keep}`);
 
 page('thanks.html', {
   title: 'Thanks', desc: 'Your message is on its way to Sam and Lee.',
-  search: 'Thank-you page in a hunting guide website draft, shown after the inquiry form is sent.',
-}, `<section class="plain"><div class="wrap"><h1>Thanks</h1><p style="margin:24px 0 28px;font-size:21px">Your message is with Sam and Lee. They’ll get back to you about dates.</p><a class="btn" href="index.html">Back to the home page</a></div></section>`);
+}, `<section class="plain"><div class="wrap"><h1>Thanks</h1><p style="margin:24px 0 28px;font-size:21px">Your message is with Sam and Lee. They’ll get back to you about dates.</p><a class="btn" href="/">Back to the home page</a></div></section>`);
+save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${pages.map(p => `  <url><loc>${site + p}</loc></url>`).join('\n')}
+</urlset>
+`);
+save('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`);
 console.log('built');
