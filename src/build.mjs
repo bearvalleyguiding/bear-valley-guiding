@@ -125,7 +125,7 @@ ${body}
     <div><h3>The hunt</h3><ul><li><a href="${to.hunt}">How it works</a></li><li><a href="${to.prices}">Prices</a></li></ul></div>
     <div><h3>Contact</h3><ul><li>${mail}</li></ul></div>
   </div>
-  <p class="small">The photos of Sam, Lee and the camp are real. The bear, lake and blind pictures are generated stand-ins until ours are ready.</p>
+  <p class="small">The photos of Sam, Lee, the camp and the blind are real. The bear and lake pictures are generated stand-ins until ours are ready.</p>
 </div></footer>
 <div class="bar-phone">${path === to.prices ? `<a class="btn ghost" href="${to.hunt}">The bear hunt</a>` : `<a class="btn ghost" href="${to.prices}">Prices</a>`}<a class="btn" href="${path === to.contact ? write + '">Email us' : to.contact + '">Book now'}</a></div>
 <script src="site.js"></script>
@@ -136,9 +136,9 @@ ${body}
 
 const img = (name, alt, w, h, lazy = true) => `<img src="img/${name}" alt="${alt}" width="${w}" height="${h}"${lazy ? ' loading="lazy" decoding="async"' : ' fetchpriority="high"'}>`;
 const photo = (wide, tall, alt, w, h) => `<picture><source media="(max-width:860px)" srcset="img/${tall}"><img src="img/${wide}" alt="${alt}" width="${w}" height="${h}" fetchpriority="high"></picture>`;
-const tripTop = (id, alt, name, where, lead, button) => `<section class="trip-top"><div class="wrap">
+const tripTop = (id, alt, name, where, lead, button, w = 2100, h = 900) => `<section class="trip-top"><div class="wrap">
   <h1>${name} <span>${where}</span></h1><div>${lead}<a class="btn" href="${to.contact}">${button}</a></div></div>
-  ${photo(`${id}-wide.webp`, `${id}-tall.webp`, alt, 2100, 900)}
+  ${photo(`${id}-wide.webp`, `${id}-tall.webp`, alt, w, h)}
 </section>`;
 
 /* ---------- home ---------- */
@@ -158,7 +158,7 @@ page('index.html', {
 <section><div class="wrap">
   <div class="opener"><h2>What you get for the two days</h2><p>Sam and Lee look after the bait, the beds and the cooking. You look after your licence and your gear.</p></div>
   <div class="three">
-    <figure data-reveal>${img('blind.webp', 'A camouflage ground blind tucked into spruce boughs, facing a steel barrel in a small clearing', 1000, 1250)}<h3>A blind over bait</h3><p>You hunt from a ground blind set up on a baited barrel site.</p></figure>
+    <figure data-reveal>${img('blind-outside.webp', 'Our wooden ground blind with a metal roof, tucked into maples and spruce', 800, 1000)}<h3>A blind over bait</h3><p>You hunt from a ground blind set up on a baited barrel site.</p></figure>
     <figure data-reveal>${img('camp-front.webp', 'Our red board cabin in the woods, with a covered deck, a barbecue and a solar panel on the roof', 1000, 1250)}<h3>A bunk in the cabin</h3><p>Lodging is at camp with the rest of your group.</p></figure>
     <figure data-reveal>${img('camp-kitchen.webp', 'The camp kitchen, with blue cupboards, cast iron pans on the wall and a big pot on the wood stove', 1000, 1250)}<h3>Meals cooked at camp</h3><p>You come in from the blind, and supper gets made for you.</p></figure>
   </div>
@@ -196,8 +196,8 @@ page('nova-scotia-black-bear-hunt.html', {
   title: 'Two-Day Nova Scotia Black Bear Hunt Over Bait | Bear Valley',
   desc: 'Hunt Nova Scotia black bear from a ground blind over bait. Two days with a guide, a cabin bunk and cooked meals. See the season and the rules.',
   schema: [service, video, business, trail('Nova Scotia black bear hunt', to.hunt)],
-}, `${tripTop('bear', 'A ground blind covered in spruce boughs, looking across a mossy clearing toward a steel barrel', 'Black bear hunt', 'Nova Scotia',
-  '<p class="lead">You sit in a ground blind over a baited barrel site, with a guide who set it up.</p>', 'Book now')}
+}, `${tripTop('blind-view', 'The view from our ground blind, over a wooden rail and ferns to a blue bait barrel in a small clearing', 'Black bear hunt', 'Nova Scotia',
+  '<p class="lead">You sit in a ground blind over a baited barrel site, with a guide who set it up.</p>', 'Book now', 1500, 643)}
 ${facts([['Length', 'Two days'], ['Group', 'Up to four people'], ['Season', whole(hunt.season)], ['Price', price + ' per person, plus tax']])}
 <section style="padding-bottom:0"><div class="wrap"><h2>Watch how a trip goes</h2><p class="under">A minute and a half on booking, camp and the hunt.</p>
   <div class="film"><video src="video/bear-hunt.mp4" poster="img/bear-video.webp" width="1280" height="720" controls playsinline preload="none" aria-label="How a bear hunt with us works"><track kind="captions" src="video/bear-hunt.vtt" srclang="en" label="English"></video><button type="button" hidden aria-label="Play the video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg></button></div></div></section>
@@ -208,6 +208,13 @@ ${facts([['Length', 'Two days'], ['Group', 'Up to four people'], ['Season', whol
     <div><h3>Back at camp</h3><p>Supper is cooked for you, and you sleep in the cabin with your group. Then you go out again.</p></div>
   </div></div>
   <div data-reveal>${img('camp-fall.webp', 'Seen from behind, a hunter in an orange vest and cap walks through fallen leaves toward the red cabin, carrying a gun', 1400, 1120)}</div>
+</div></section>
+<section style="padding-top:0" id="blind"><div class="wrap">
+  <div class="opener"><h2>Where you’ll sit</h2><p>This is our blind. It’s built from wood, with a roof over your head and a rail to rest your gun on.</p></div>
+  <div class="three pair">
+    <figure data-reveal>${img('blind-front.webp', 'The wooden ground blind in the woods, with open sides, a board rail and a metal roof', 1200, 960)}<h3>From the outside</h3><p>It sits back in the trees, so it’s hard to spot.</p></figure>
+    <figure data-reveal>${img('blind-rifle.webp', 'A bolt-action rifle resting on the rail of the blind, with the blue bait barrel in the clearing ahead', 1200, 960)}<h3>From your seat</h3><p>The blue barrel in the clearing is the bait.</p></figure>
+  </div>
 </div></section>
 <section style="padding-top:0" id="camp"><div class="wrap">
   <div class="opener"><h2>Where you’ll stay</h2><p>This is our camp. It’s a small cabin in the woods with a kitchen, a wood stove and a covered deck.</p></div>
