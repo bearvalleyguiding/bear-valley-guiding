@@ -110,6 +110,7 @@ ${found}
   <a class="brand" href="/">${mark}<span><b>Bear Valley</b>Guiding</span></a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
   <nav class="nav" id="nav" aria-label="Main">
+    <a href="/"${cur('/')}>Home</a>
     <a href="${to.hunt}"${cur(to.hunt)}>Bear hunt</a>
     <a href="${to.prices}"${cur(to.prices)}>Prices</a>
     <a href="/#guides">Guides</a>
@@ -122,12 +123,12 @@ ${body}
 <footer class="foot"><div class="wrap">
   <div class="cols">
     <div><a class="brand" href="/">${mark}<span><b>Bear Valley</b>Guiding</span></a><p>Guided black bear hunts in Kings County, Nova Scotia.</p>${assoc}</div>
-    <div><h3>The hunt</h3><ul><li><a href="${to.hunt}">How it works</a></li><li><a href="${to.prices}">Prices</a></li></ul></div>
-    <div><h3>Contact</h3><ul><li>${mail}</li></ul></div>
+    <div><h3>The hunt</h3><ul><li><a href="/">Home</a></li><li><a href="${to.hunt}">How it works</a></li><li><a href="${to.prices}">Prices</a></li></ul></div>
+    <div><h3>Contact</h3><ul><li>${mail}</li><li><a href="${to.contact}#call">Book a call</a></li></ul></div>
   </div>
   <p class="small">The photos of Sam, Lee, the camp and the blind are real. The bear and lake pictures are generated stand-ins until ours are ready.</p>
 </div></footer>
-<div class="bar-phone">${path === to.prices ? `<a class="btn ghost" href="${to.hunt}">The bear hunt</a>` : `<a class="btn ghost" href="${to.prices}">Prices</a>`}<a class="btn" href="${path === to.contact ? write + '">Email us' : to.contact + '">Book now'}</a></div>
+${path === to.contact ? '' : `<div class="bar-phone">${path === to.prices ? `<a class="btn ghost" href="${to.hunt}">The bear hunt</a>` : `<a class="btn ghost" href="${to.prices}">Prices</a>`}<a class="btn" href="${to.contact}">Book now</a></div>`}
 <script src="site.js"></script>
 </body>
 </html>
@@ -185,7 +186,7 @@ page('index.html', {
   </div>
 </div></section>
 
-<section class="band lake"><div class="wrap"><h2>${price}</h2><p><b>Per person, for a two-day bear hunt</b>Guiding, the cabin and your meals are in the price. <a href="${to.prices}">Prices</a> are in Canadian dollars, and tax is on top. To book, email ${mail}.</p><a class="btn" href="${to.contact}">Book now</a></div></section>`);
+<section class="band lake"><div class="wrap"><h2>${price}</h2><p><b>Per person, for a two-day bear hunt</b>Guiding, the cabin and your meals are in the price. <a href="${to.prices}">Prices</a> are in Canadian dollars, and tax is on top. To book, email ${mail} or <a href="${to.contact}#call">set up a call</a>.</p><a class="btn" href="${to.contact}">Book now</a></div></section>`);
 
 /* ---------- the hunt ---------- */
 const whole = t => t.replace(/mid-\w+/i, w => `<span class="nb">${w}</span>`); // keeps "mid-September" on one line
@@ -233,7 +234,7 @@ ${facts([['Length', 'Two days'], ['Group', 'Up to four people'], ['Season', whol
     ['Hunting with a guide', 'Visiting hunters must be supervised by a registered guide, or by a resident with a special permit to guide.'],
   ])}
 </div></section>
-<section class="band lake"><div class="wrap"><h2>${price}</h2><p><b>Per person for two days, plus tax</b>To book, email ${mail}. Tell us when you’d like to come and how many are in your group.</p><a class="btn" href="${to.contact}">Book now</a></div></section>`);
+<section class="band lake"><div class="wrap"><h2>${price}</h2><p><b>Per person for two days, plus tax</b>To book, email ${mail} or <a href="${to.contact}#call">set up a call</a>. Tell us when you’d like to come and how many are in your group.</p><a class="btn" href="${to.contact}">Book now</a></div></section>`);
 
 /* ---------- prices ---------- */
 page('bear-hunt-prices.html', {
@@ -254,16 +255,16 @@ page('bear-hunt-prices.html', {
 page('contact.html', {
   title: 'Book a Nova Scotia Bear Hunt | Bear Valley Guiding',
   schema: [business, trail('Book now', to.contact)],
-  desc: `To book a guided black bear hunt in Nova Scotia, email ${email} with your dates and group size. You can also set up a 30 minute call.`,
-}, `<section class="plain"><div class="wrap opener"><h1>To book, email us</h1><p>Your email goes to Sam and Lee. One of them will write back to sort out your dates.</p></div></section>
-<section style="padding-top:0" id="email"><div class="wrap"><div class="figure post">
-  <div class="lake"><p>Send your email to</p><a class="address" href="${write}">${email}</a>
+  desc: `Book a guided black bear hunt in Nova Scotia. Email ${email} with your dates and group size, or pick a time for a 30 minute call.`,
+}, `<section class="plain"><div class="wrap opener"><h1>Email us or book a call</h1><p>Both go to Sam and Lee. Use whichever is easier for you, and they’ll sort out your dates with you.</p></div></section>
+<section style="padding-top:0"><div class="wrap ways">
+  <div class="way lake" id="email"><h2>Send an email</h2><a class="address" href="${write}">${email}</a>
     <div class="row"><a class="btn" href="${write}">Write the email</a><button class="btn glass" type="button" id="copy" data-copy="${email}" hidden>Copy the address</button></div></div>
-  <div><h2>What to tell us</h2><ul><li>When you’d like to come<small>We hunt from mid-September to the end of October.</small></li><li>How many of you there are<small>Four people is the most we take at once.</small></li><li>Where you’re coming from<small>You need a different licence if you live outside Nova Scotia.</small></li></ul></div>
-</div></div></section>
-<section style="padding-top:0" id="call"><div class="wrap"><h2>Want to talk first?</h2><p class="under">Pick a time for a 30 minute call. A call doesn’t hold your dates. We hold them once your waivers are signed and your deposit is in.</p>
-  <div class="booking" data-src="${call.embed}"><p>Pick a time on our booking page.</p><a class="btn" href="${call.link}">See open times</a></div>
-  <p class="alt">Calendar not loading? <a href="${call.link}">Open the booking page</a></p></div></section>`);
+  <div class="way call" id="call"><h2>Book a call</h2><p>Pick a time below for a 30 minute call.</p>
+    <div class="booking" data-src="${call.embed}"><a class="btn" href="${call.link}">See open times</a></div>
+    <p class="alt">Calendar not loading? <a href="${call.link}">Open the booking page</a></p></div>
+  <div class="way tell"><h2>What we’ll ask you</h2><ul><li>When you’d like to come<small>We hunt from mid-September to the end of October.</small></li><li>How many of you there are<small>Four people is the most we take at once.</small></li><li>Where you’re coming from<small>You need a different licence if you live outside Nova Scotia.</small></li></ul><p>An email or a call doesn’t hold your dates. We hold them once your waivers are signed and your deposit is in.</p></div>
+</div></section>`);
 
 save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
