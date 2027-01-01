@@ -1,5 +1,5 @@
 """Cuts the source photos to the sizes the pages use.
-Run: python3 src/photos.py <folder holding hero, cabin, blind, supper, waterfowl, salmon>"""
+Run: python3 src/photos.py <folder holding hero, blind, waterfowl, salmon and the camp photos front, side, kitchen, table>"""
 import sys
 from pathlib import Path
 from PIL import Image
@@ -8,7 +8,6 @@ src, out = Path(sys.argv[1]), Path(__file__).resolve().parent.parent / "site" / 
 cuts = {
     "hero-wide": ("hero", 16 / 9, .5, .5, 2400), "hero-tall": ("hero", 4 / 5, .835, .5, 1300), "hero-thumb": ("hero", 3 / 2, .9, .6, 760),
     "bear-wide": ("blind", 21 / 9, .5, .35, 2100), "bear-tall": ("blind", 4 / 5, .4, .5, 1000), "blind": ("blind", 4 / 5, .62, .5, 1000),
-    "cabin-land": ("cabin", 3 / 2, .5, .5, 1400), "cabin": ("cabin", 4 / 5, .42, .5, 1000), "supper": ("supper", 4 / 5, .5, .5, 1000),
     "waterfowl-thumb": ("waterfowl", 3 / 2, 0, .5, 760),
     "salmon-wide": ("salmon", 21 / 9, .5, .6, 2100), "salmon-tall": ("salmon", 4 / 5, .9, .5, 1000), "salmon-thumb": ("salmon", 3 / 2, 1, .5, 760),
 }
@@ -30,3 +29,15 @@ im = im.crop((0, round(h * .1), round(w * .53), round(h * .62)))
 im.thumbnail((2000, 2000))
 im.save(out / "lake.webp", quality=80, method=6)
 print("lake", im.size)
+
+# Real photos of the camp. Each box is left, top, right, bottom on the 1500 x 2000 originals. Nothing else is changed in them.
+camp = {
+    "camp-front": ("front", (0, 40, 1500, 1915), 1000),
+    "camp-deck": ("side", (200, 260, 1480, 1860), 1000), "camp-kitchen": ("kitchen", (60, 130, 1480, 1905), 1000),
+    "camp-table": ("table", (60, 200, 1420, 1900), 1000),
+}
+for name, (photo, box, wide) in camp.items():
+    im = Image.open(next(src.glob(photo + ".*"))).convert("RGB").crop(box)
+    im = im.resize((wide, round(wide * im.height / im.width)), Image.LANCZOS)
+    im.save(out / f"{name}.webp", quality=68, method=6)
+    print(name, im.size, (out / f"{name}.webp").stat().st_size // 1024, "KB")

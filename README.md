@@ -9,6 +9,6 @@ Every push to `main` goes live through Netlify. Keep this project public: on the
 
 Search engines can list the site. Page titles, descriptions, addresses and the business details they read are in `src/build.mjs`, which also writes `sitemap.xml` and `robots.txt`. If a page's address changes, add a redirect in `netlify.toml`.
 
-The message form opens the visitor's email app. To have Netlify collect messages instead, turn on form detection in Netlify, then remove `data-mail-form` in `src/build.mjs`.
+There is no message form. People book by emailing hello@bearvalleyguiding.ca, and the Book now buttons lead to a page that says so.
 
 The site covers bear hunts only for now. The waterfowl and salmon pages are switched off in `netlify.toml`, and their source is in commit `c61d1f8` if they come back.

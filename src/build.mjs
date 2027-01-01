@@ -37,6 +37,8 @@ const money = n => '$' + n.toLocaleString('en-CA');
 const price = money(hunt.each);
 const email = 'hello@bearvalleyguiding.ca', mail = `<a href="mailto:${email}">${email}</a>`;
 // Google Calendar booking page. `link` is the one to share; `embed` is the same page in the form Google allows inside a site.
+// Opens the visitor's email app with the questions Sam and Lee need answered
+const write = `mailto:${email}?subject=${encodeURIComponent('Bear hunt booking')}&amp;body=${encodeURIComponent(['When we’d like to come:', 'How many of us (up to four):', 'Where we’re coming from:', 'Anything else:', ''].join('\r\n\r\n'))}`;
 const call = {
   link: 'https://calendar.app.google/JCKXf59ruDWtdLY8A',
   embed: 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ2KMie5CKn84lSJAxMLuDfL8QFrytfyB7Gs1wIV6WRVL5l1VT5ct4NL5oaXVfTtiy-29LwQKz9L?gv=true',
@@ -90,7 +92,7 @@ const page = (file, { title, desc, schema }, body) => {
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': schema })}</script>`;
   save(file, `<!DOCTYPE html>
-<html lang="en-CA" data-mail-form>
+<html lang="en-CA">
 <head>
 <meta charset="utf-8">
 <title>${title}</title>
@@ -111,7 +113,7 @@ ${found}
     <a href="${to.hunt}"${cur(to.hunt)}>Bear hunt</a>
     <a href="${to.prices}"${cur(to.prices)}>Prices</a>
     <a href="/#guides">Guides</a>
-    <a class="btn small" href="${to.contact}"${cur(to.contact)}>Ask about dates</a>
+    <a class="btn small" href="${to.contact}"${cur(to.contact)}>Book now</a>
   </nav>
 </div></header>
 <main id="main">
@@ -123,9 +125,9 @@ ${body}
     <div><h3>The hunt</h3><ul><li><a href="${to.hunt}">How it works</a></li><li><a href="${to.prices}">Prices</a></li></ul></div>
     <div><h3>Contact</h3><ul><li>${mail}</li></ul></div>
   </div>
-  <p class="small">The photos of Sam and Lee are real. The scenery and camp photos are generated stand-ins until ours are ready.</p>
+  <p class="small">The photos of Sam, Lee and the camp are real. The bear, lake and blind pictures are generated stand-ins until ours are ready.</p>
 </div></footer>
-<div class="bar-phone">${path === to.prices ? `<a class="btn ghost" href="${to.hunt}">The bear hunt</a>` : `<a class="btn ghost" href="${to.prices}">Prices</a>`}<a class="btn" href="${path === to.contact ? '#form">Send a message' : to.contact + '">Ask about dates'}</a></div>
+<div class="bar-phone">${path === to.prices ? `<a class="btn ghost" href="${to.hunt}">The bear hunt</a>` : `<a class="btn ghost" href="${to.prices}">Prices</a>`}<a class="btn" href="${path === to.contact ? write + '">Email us' : to.contact + '">Book now'}</a></div>
 <script src="site.js"></script>
 </body>
 </html>
@@ -149,7 +151,7 @@ page('index.html', {
   ${photo('hero-wide.webp', 'hero-tall.webp', 'A black bear wading through still, misty water at sunrise, with spruce and red maples on the shore behind it', 2400, 1350)}
   <div class="wrap"><h1>Black bear hunts in Nova&nbsp;Scotia</h1>
     <p class="lead">Two-day guided hunts in the Kings County area with Sam Bishop and Lee Veinotte. You hunt in a small group, sleep in the cabin and eat at camp.</p>
-    <div class="row"><a class="btn" href="${to.contact}">Ask about dates</a><a class="btn glass" href="${to.hunt}">See the hunt</a></div></div>
+    <div class="row"><a class="btn" href="${to.contact}">Book now</a><a class="btn glass" href="${to.hunt}">See the hunt</a></div></div>
 </section>
 <div class="strip"><div class="wrap">${assoc}</div></div>
 
@@ -157,8 +159,8 @@ page('index.html', {
   <div class="opener"><h2>What you get for the two days</h2><p>Sam and Lee look after the bait, the beds and the cooking. You look after your licence and your gear.</p></div>
   <div class="three">
     <figure data-reveal>${img('blind.webp', 'A camouflage ground blind tucked into spruce boughs, facing a steel barrel in a small clearing', 1000, 1250)}<h3>A blind over bait</h3><p>You hunt from a ground blind set up on a baited barrel site.</p></figure>
-    <figure data-reveal>${img('cabin.webp', 'A weathered board cabin in the woods at dusk with lit windows and stacked firewood', 1000, 1250)}<h3>A bunk in the cabin</h3><p>Lodging is at camp with the rest of your group.</p></figure>
-    <figure data-reveal>${img('supper.webp', 'Fried potatoes, stew and brown bread on a plank table by lamplight', 1000, 1250)}<h3>Supper on the table</h3><p>Meals are cooked at camp, so you come in from the blind and eat.</p></figure>
+    <figure data-reveal>${img('camp-front.webp', 'Our red board cabin in the woods, with a covered deck, a barbecue and a solar panel on the roof', 1000, 1250)}<h3>A bunk in the cabin</h3><p>Lodging is at camp with the rest of your group.</p></figure>
+    <figure data-reveal>${img('camp-kitchen.webp', 'The camp kitchen, with blue cupboards, cast iron pans on the wall and a big pot on the wood stove', 1000, 1250)}<h3>Meals cooked at camp</h3><p>You come in from the blind, and supper gets made for you.</p></figure>
   </div>
 </div></section>
 
@@ -183,7 +185,7 @@ page('index.html', {
   </div>
 </div></section>
 
-<section class="band lake"><div class="wrap"><h2>${price}</h2><p><b>Per person, for a two-day bear hunt</b>Guiding, the cabin and your meals are in the price. Prices are in Canadian dollars, and tax is on top.</p><a class="btn" href="${to.prices}">See prices</a></div></section>`);
+<section class="band lake"><div class="wrap"><h2>${price}</h2><p><b>Per person, for a two-day bear hunt</b>Guiding, the cabin and your meals are in the price. <a href="${to.prices}">Prices</a> are in Canadian dollars, and tax is on top. To book, email ${mail}.</p><a class="btn" href="${to.contact}">Book now</a></div></section>`);
 
 /* ---------- the hunt ---------- */
 const whole = t => t.replace(/mid-\w+/i, w => `<span class="nb">${w}</span>`); // keeps "mid-September" on one line
@@ -195,17 +197,22 @@ page('nova-scotia-black-bear-hunt.html', {
   desc: 'Hunt Nova Scotia black bear from a ground blind over bait. Two days with a guide, a cabin bunk and cooked meals. See the season and the rules.',
   schema: [service, video, business, trail('Nova Scotia black bear hunt', to.hunt)],
 }, `${tripTop('bear', 'A ground blind covered in spruce boughs, looking across a mossy clearing toward a steel barrel', 'Black bear hunt', 'Nova Scotia',
-  '<p class="lead">You sit in a ground blind over a baited barrel site, with a guide who set it up.</p>', 'Ask about dates')}
+  '<p class="lead">You sit in a ground blind over a baited barrel site, with a guide who set it up.</p>', 'Book now')}
 ${facts([['Length', 'Two days'], ['Group', 'Up to four people'], ['Season', whole(hunt.season)], ['Price', price + ' per person, plus tax']])}
 <section style="padding-bottom:0"><div class="wrap"><h2>Watch how a trip goes</h2><p class="under">A minute and a half on booking, camp and the hunt.</p>
   <div class="film"><video src="video/bear-hunt.mp4" poster="img/bear-video.webp" width="1280" height="720" controls playsinline preload="none" aria-label="How a bear hunt with us works"><track kind="captions" src="video/bear-hunt.vtt" srclang="en" label="English"></video><button type="button" hidden aria-label="Play the video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg></button></div></div></section>
-<section><div class="wrap split">
-  <div><h2>How the hunt works</h2><div class="steps">
+<section><div class="wrap"><h2>How the hunt works</h2><div class="steps">
     <div><h3>Before you come</h3><p>Sam and Lee place the barrels and keep them baited ahead of your hunt.</p></div>
     <div><h3>In the blind</h3><p>You hunt from a ground blind within sight of the barrel. Plan on long, quiet sits. Dress for cold and damp, because you won’t be moving much.</p></div>
     <div><h3>Back at camp</h3><p>Supper is cooked for you, and you sleep in the cabin with your group. Then you go out again.</p></div>
-  </div></div>
-  <div class="stack" data-reveal>${img('cabin-land.webp', 'The cabin at dusk with lit windows, seen from a wet gravel yard', 1200, 960)}</div>
+  </div></div></section>
+<section style="padding-top:0" id="camp"><div class="wrap">
+  <div class="opener"><h2>Where you’ll stay</h2><p>This is our camp. It’s a small cabin in the woods with a kitchen, a wood stove and a covered deck.</p></div>
+  <div class="three">
+    <figure data-reveal>${img('camp-deck.webp', 'The side of the red cabin, with chairs, a cooler and a barbecue on the covered deck', 1000, 1250)}<h3>The deck</h3><p>It’s covered, so there’s a dry place to sit when it rains.</p></figure>
+    <figure data-reveal>${img('camp-kitchen.webp', 'The camp kitchen, with blue cupboards, cast iron pans on the wall and a big pot on the wood stove', 1000, 1250)}<h3>The kitchen</h3><p>Your meals get cooked here.</p></figure>
+    <figure data-reveal>${img('camp-table.webp', 'A red kitchen table and yellow chairs by the window, with the wood stove in front', 1000, 1250)}<h3>The table</h3><p>You eat here with your group, a few steps from the wood stove.</p></figure>
+  </div>
 </div></section>
 <section class="ground"><div class="wrap">
   <div class="opener"><h2>Rules to know before you book</h2><p>These come from the province. Check the <a href="https://novascotia.ca/natr/hunt/pdf/hunting-and-furharvesting-summary-of-regulations.pdf">Nova Scotia hunting summary</a> for the current year.</p></div>
@@ -216,7 +223,7 @@ ${facts([['Length', 'Two days'], ['Group', 'Up to four people'], ['Season', whol
     ['Hunting with a guide', 'Visiting hunters must be supervised by a registered guide, or by a resident with a special permit to guide.'],
   ])}
 </div></section>
-<section class="band lake"><div class="wrap"><h2>${price}</h2><p><b>Per person for two days, plus tax</b>Tell us when you’d like to come and how many are in your group.</p><a class="btn" href="${to.contact}">Ask about dates</a></div></section>`);
+<section class="band lake"><div class="wrap"><h2>${price}</h2><p><b>Per person for two days, plus tax</b>To book, email ${mail}. Tell us when you’d like to come and how many are in your group.</p><a class="btn" href="${to.contact}">Book now</a></div></section>`);
 
 /* ---------- prices ---------- */
 page('bear-hunt-prices.html', {
@@ -226,7 +233,7 @@ page('bear-hunt-prices.html', {
 }, `<section class="plain"><div class="wrap opener"><h1>Bear hunt prices</h1><p>The price is per person, in Canadian dollars, for two days. Tax is added on top.</p></div></section>
 <section style="padding-top:0"><div class="wrap">
   <div class="figure"><div class="lake"><strong>${price}</strong><p>Two-day black bear hunt, per person, plus tax</p></div>
-    <div class="calc"><h2>How many in your group?</h2><div class="step" data-each="${hunt.each}"><button type="button" aria-label="One fewer person">−</button><output aria-live="polite">2 people</output><button type="button" aria-label="One more person">+</button></div><p class="sum"><b id="total">${money(hunt.each * 2)}</b> for the group, plus tax</p><a class="btn" href="${to.contact}">Ask about dates</a></div></div>
+    <div class="calc"><h2>How many in your group?</h2><div class="step" data-each="${hunt.each}"><button type="button" aria-label="One fewer person">−</button><output aria-live="polite">2 people</output><button type="button" aria-label="One more person">+</button></div><p class="sum"><b id="total">${money(hunt.each * 2)}</b> for the group, plus tax</p><a class="btn" href="${to.contact}">Book now</a><p class="or">To book, email ${mail}</p></div></div>
 </div></section>
 <section class="ground"><div class="wrap lists">
   <div><h2>In the price</h2><ul><li>Two days of guided hunting</li><li>A ground blind on a baited barrel site</li><li>Your bunk in the cabin</li><li>Meals cooked at camp</li></ul></div>
@@ -234,35 +241,20 @@ page('bear-hunt-prices.html', {
 </div></section>`);
 
 /* ---------- contact ---------- */
-const keep = String.raw`<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>`;
 page('contact.html', {
   title: 'Book a Nova Scotia Bear Hunt | Bear Valley Guiding',
-  schema: [business, trail('Ask about dates', to.contact)],
-  desc: 'Book a 30 minute call with Sam or Lee about a guided black bear hunt in Nova Scotia, or send a message with your dates and group size.',
-}, `<section class="plain"><div class="wrap opener"><h1>Ask about dates</h1><p>Book a 30 minute call with Sam or Lee, or send a message and one of them will get back to you.</p></div></section>
-<section style="padding-top:0" id="call"><div class="wrap"><h2>Book a call</h2><p class="under">A call doesn’t hold your dates. We hold them once your waivers are signed and your deposit is in.</p>
+  schema: [business, trail('Book now', to.contact)],
+  desc: `To book a guided black bear hunt in Nova Scotia, email ${email} with your dates and group size. You can also set up a 30 minute call.`,
+}, `<section class="plain"><div class="wrap opener"><h1>To book, email us</h1><p>Your email goes to Sam and Lee. One of them will write back to sort out your dates.</p></div></section>
+<section style="padding-top:0" id="email"><div class="wrap"><div class="figure post">
+  <div class="lake"><p>Send your email to</p><a class="address" href="${write}">${email}</a>
+    <div class="row"><a class="btn" href="${write}">Write the email</a><button class="btn glass" type="button" id="copy" data-copy="${email}" hidden>Copy the address</button></div></div>
+  <div><h2>What to tell us</h2><ul><li>When you’d like to come<small>We hunt from mid-September to the end of October.</small></li><li>How many of you there are<small>Four people is the most we take at once.</small></li><li>Where you’re coming from<small>You need a different licence if you live outside Nova Scotia.</small></li></ul></div>
+</div></div></section>
+<section style="padding-top:0" id="call"><div class="wrap"><h2>Want to talk first?</h2><p class="under">Pick a time for a 30 minute call. A call doesn’t hold your dates. We hold them once your waivers are signed and your deposit is in.</p>
   <div class="booking" data-src="${call.embed}"><p>Pick a time on our booking page.</p><a class="btn" href="${call.link}">See open times</a></div>
-  <p class="alt">Calendar not loading? <a href="${call.link}">Open the booking page</a></p></div></section>
-<section style="padding-top:0" id="form"><div class="wrap"><h2>Send a message</h2><p class="under">Tell us roughly when you’d like to come and how many of you there are.</p></div><div class="wrap split">
-  <form name="inquiry" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="company">
-    <input type="hidden" name="form-name" value="inquiry">
-    <p class="hp" aria-hidden="true"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
-    <div class="full"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required></div>
-    <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
-    <div><label for="phone">Phone <small>(optional)</small></label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
-    <div><label for="month">When <small>(roughly)</small></label><input id="month" name="month" placeholder="Late September"></div>
-    <div><label for="people">How many people <small>(up to four)</small></label><input id="people" name="people" type="number" inputmode="numeric" min="1" max="4" value="2"></div>
-    <div class="full"><label for="note">Anything we should know <small>(optional)</small></label><textarea id="note" name="note" placeholder="Hunted bear before? Coming from out of province?"></textarea></div>
-    <p class="sent full" tabindex="-1" role="status" hidden>Your email app should open with this message ready to send. If it doesn’t, write to ${mail}.</p>
-    <div class="full"><button class="btn" type="submit">Send to Sam and Lee</button></div>
-  </form>
-  <div class="side">${img('cabin-land.webp', 'The cabin at dusk with lit windows', 1200, 800)}
-    <dl><dt>Email</dt><dd>${mail}</dd><dt>Where</dt><dd>Kings County, Nova Scotia</dd></dl></div>
-</div></section>${keep}`);
+  <p class="alt">Calendar not loading? <a href="${call.link}">Open the booking page</a></p></div></section>`);
 
-page('thanks.html', {
-  title: 'Thanks', desc: 'Your message is on its way to Sam and Lee.',
-}, `<section class="plain"><div class="wrap"><h1>Thanks</h1><p style="margin:24px 0 28px;font-size:21px">Your message is with Sam and Lee. They’ll get back to you about dates.</p><a class="btn" href="/">Back to the home page</a></div></section>`);
 save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages.map(p => `  <url><loc>${site + p}</loc></url>`).join('\n')}

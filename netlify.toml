@@ -63,3 +63,10 @@
   to = "/"
   status = 302
   force = true
+
+# The message form is gone, and so is its thank-you page
+[[redirects]]
+  from = "/thanks"
+  to = "/contact"
+  status = 301
+  force = true
