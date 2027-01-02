@@ -9,7 +9,7 @@ const shape = `<path fill="currentColor" transform="translate(10 2)" d="${bear}"
 const mark = `<svg viewBox="0 0 120 71" aria-hidden="true">${shape}</svg>`;
 save('favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1b2229"/><g color="#fff" transform="translate(5 16) scale(.45)">${shape}</g></svg>`);
 
-/* ---------- log frame around the season board ---------- */
+/* ---------- log frame around the trip board ---------- */
 // Repeatable "random" so the bark looks the same on every build
 let seed = 11; const rnd = (a, b) => { seed = (seed * 16807) % 2147483647; return a + (b - a) * seed / 2147483647; };
 const bark = (len, thick) => {
@@ -23,15 +23,37 @@ const bark = (len, thick) => {
 const streaks = bark(600, 20), base = '<rect width="600" height="20" fill="#40251c"/><rect width="600" height="3" fill="#5b3424"/><rect y="17" width="600" height="3" fill="#2a1712"/>';
 save('img/pole-h.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="20" viewBox="0 0 600 20">${base}${streaks}</svg>`);
 save('img/pole-v.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="600" viewBox="0 0 20 600"><g transform="matrix(0 1 1 0 0 0)">${base}${streaks}</g></svg>`);
+const grain = (x, w) => Array.from({ length: 9 }, () => { const a = x + rnd(8, w - 8), y = rnd(-60, 560), h = rnd(90, 320), k = rnd(-5, 5); return `<path d="M${a.toFixed(1)} ${y.toFixed(1)}q${k.toFixed(1)} ${(h / 2).toFixed(1)} 0 ${h.toFixed(1)}"/>`; }).join('');
+const widths = [0, 138, 296, 430, 600];
+save('img/planks.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="700" viewBox="0 0 600 700">${widths.slice(0, 4).map((x, i) => `<rect x="${x}" width="${widths[i + 1] - x}" height="700" fill="${['#f5e8ce', '#f3e4c8', '#f6ead2', '#f4e6cb'][i]}"/><g fill="none" stroke="#d9bd8e" stroke-opacity=".3" stroke-width="1.3" stroke-linecap="round">${grain(x, widths[i + 1] - x)}</g><path d="M${x + .8} 0v700" stroke="#c9a873" stroke-opacity=".5" stroke-width="1.4"/>`).join('')}</svg>`);
+const rough = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/></filter></svg>';
 const knot = c => `<svg class="knot ${c}" viewBox="0 0 38 38" aria-hidden="true"><g fill="none" stroke-linecap="round"><path stroke="#2a1712" stroke-width="6" d="M7 7l24 24M31 7L7 31"/><path stroke="#e2d2bd" stroke-width="3.4" d="M7 7l24 24M31 7L7 31"/><path stroke="#e2d2bd" stroke-width="2.4" d="M19 19q9 1 15-3M19 19q-2 9 2 16"/></g></svg>`;
 const poles = ['t', 'b', 'l', 'r'].map(p => `<i class="pole ${p}" aria-hidden="true"></i>`).join('') + ['a', 'b', 'c', 'd'].map(knot).join('');
+
+// A slice of log with the price on it, hung from the frame by a rope
+const wobble = (r, n, amt) => {
+  const a = Array.from({ length: n }, (_, i) => [i / n * Math.PI * 2, r + rnd(-amt, amt)]).map(([k, q]) => [120 + Math.cos(k) * q, 120 + Math.sin(k) * q]);
+  const mid = (u, v) => [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2].map(x => x.toFixed(1)).join(' ');
+  return `M${mid(a[n - 1], a[0])}` + a.map((pt, i) => `Q${pt.map(x => x.toFixed(1)).join(' ')} ${mid(pt, a[(i + 1) % n])}`).join('') + 'z';
+};
+const rings = [88, 78, 69, 59, 48, 36, 23, 10].map((r, i) => `<path d="${wobble(r, 14, r * .022)}" stroke-width="${i % 3 ? 1.3 : 2.2}"/>`).join('');
+const slice = `<svg class="cut" viewBox="0 0 240 240" aria-hidden="true"><path d="${wobble(114, 22, 3.4)}" fill="#40251c"/><path d="${wobble(108, 20, 2.4)}" fill="#7d4622"/><path d="${wobble(102, 18, 1.8)}" fill="#f0d5a4"/><path d="${wobble(94, 18, 1.8)}" fill="#f7e3bd"/><g fill="none" stroke="#dcb77c">${rings}</g><path d="M44 196l17-20-13 23z" fill="#7d4622"/></svg>`;
+const rope = `<svg class="rope" viewBox="0 0 120 120" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke-linecap="round"><path stroke="#2a1712" stroke-width="8" d="M60 4L14 116M60 4l46 112"/><path stroke="#e2d2bd" stroke-width="5" d="M60 4L14 116M60 4l46 112"/><path stroke="#a98d6a" stroke-width="5" stroke-dasharray="1.5 7" stroke-linecap="butt" d="M60 4L14 116M60 4l46 112"/></g></svg>`;
+const walker = `<svg class="walker" viewBox="10 2 100 50" aria-hidden="true"><path fill="currentColor" transform="translate(10 2)" d="${bear}"/></svg>`;
+const icon = d => `<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">${d}</g></svg>`;
+const icons = {
+  leaf: icon('<path d="M24 44V28M24 5l4.5 7.5 5-2.5-1.4 9.6 7.4-5.1 1 4.5 4.5 1-7 6.6 2 3.4-11.5 1.5L24 32l-4.500-.5L8 30l2-3.400L3 20l4.500-1 1-4.500 7.400 5.100L14.500 10l5 2.500z"/>'),
+  cap: icon('<path d="M8 31v-4c0-9 6.500-15 15-15 8 0 13.500 5.500 14.500 14M8 31c9-3.200 19-4.800 29.500-5 4.500.2 7.500 3 8.500 7-9-1.500-17-.5-24 1.500-5.500 1.500-12 .5-14-3.500zM23 12c-3.500 5-4.500 10.500-4 16M23 12V9.500"/>'),
+  cabin: icon('<path d="M4 24L24 8l20 16M9 21v20h30V21M20 41V29h8v12M33 14V7h4v10"/>'),
+  tag: icon('<path d="M6 15h26l11 10-11 10H6zM34 25h.1M12 22h13M12 28h9"/>'),
+};
 
 /* ---------- guides association: shows the official logo once its file is in img/ as nsga.svg, .png, .webp or .jpg ---------- */
 const nsga = ['svg', 'png', 'webp', 'jpg'].map(x => `img/nsga.${x}`).find(f => existsSync(new URL(f, out)));
 const assoc = `<div class="assoc">${nsga ? `<img src="${nsga}" alt="Nova Scotia Guides Association crest" width="117" height="123">` : '<span class="todo">Official logo to add</span>'}<p>Members of the <a href="https://www.nsguides.ca/">Nova Scotia Guides Association</a></p></div>`;
 
 /* ---------- facts used on more than one page ---------- */
-const hunt = { season: 'Mid-September to the end of October', each: 1700 };
+const hunt = { season: 'Mid-September to the end of October', each: 1695 };
 // Canadian dollars, per person, for two days
 const money = n => '$' + n.toLocaleString('en-CA');
 const price = money(hunt.each);
@@ -126,7 +148,6 @@ ${body}
     <div><h3>The hunt</h3><ul><li><a href="/">Home</a></li><li><a href="${to.hunt}">How it works</a></li><li><a href="${to.prices}">Prices</a></li></ul></div>
     <div><h3>Contact</h3><ul><li>${mail}</li><li><a href="${to.contact}#call">Book a call</a></li></ul></div>
   </div>
-  <p class="small">The photos of Sam, Lee, the camp and the blind are real. The bear and lake pictures are generated stand-ins until ours are ready.</p>
 </div></footer>
 ${path === to.contact ? '' : `<div class="bar-phone">${path === to.prices ? `<a class="btn ghost" href="${to.hunt}">The bear hunt</a>` : `<a class="btn ghost" href="${to.prices}">Prices</a>`}<a class="btn" href="${to.contact}">Book now</a></div>`}
 <script src="site.js"></script>
@@ -135,6 +156,7 @@ ${path === to.contact ? '' : `<div class="bar-phone">${path === to.prices ? `<a 
 `);
 };
 
+const whole = t => t.replace(/mid-\w+/i, w => `<span class="nb">${w}</span>`); // keeps "mid-September" on one line
 const img = (name, alt, w, h, lazy = true) => `<img src="img/${name}" alt="${alt}" width="${w}" height="${h}"${lazy ? ' loading="lazy" decoding="async"' : ' fetchpriority="high"'}>`;
 const photo = (wide, tall, alt, w, h) => `<picture><source media="(max-width:860px)" srcset="img/${tall}"><img src="img/${wide}" alt="${alt}" width="${w}" height="${h}" fetchpriority="high"></picture>`;
 const tripTop = (id, alt, name, where, lead, button, w = 2100, h = 900) => `<section class="trip-top"><div class="wrap">
@@ -143,7 +165,6 @@ const tripTop = (id, alt, name, where, lead, button, w = 2100, h = 900) => `<sec
 </section>`;
 
 /* ---------- home ---------- */
-const at = (m, d) => ((m - 1 + (d - 1) / 30.5) / 12 * 100).toFixed(1) + '%';
 page('index.html', {
   title: 'Guided Black Bear Hunts in Nova Scotia | Bear Valley Guiding',
   desc: 'Two-day guided black bear hunts in Kings County, Nova Scotia with Sam Bishop and Lee Veinotte. Up to four hunters, with the cabin and meals included.',
@@ -165,17 +186,17 @@ page('index.html', {
   </div>
 </div></section>
 
-<section class="ground" id="seasons"><div class="wrap">
-  <div class="opener"><h2>When we hunt</h2><p>Pick a month to see if we’re running bear hunts.</p></div>
-  <div class="board" data-reveal>${poles}
-    <div class="cal">
-      <div class="months" role="group" aria-label="Pick a month">${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map((m, i) => `<button type="button" aria-pressed="${i === 8}" aria-label="${m}"><span class="l">${m}</span></button>`).join('')}</div>
-      <div class="scale" aria-hidden="true">${[...'JFMAMJJASOND'].map(l => `<span>${l}</span>`).join('')}</div>
-      <div class="lane"><b>Black bear<small>Nova Scotia</small></b><div class="track"><span class="bar" data-a="9" data-b="10" style="--c:var(--bark);--from:${at(9, 14)};--to:${at(11, 1)}">Fall</span></div></div>
-    </div>
-    <div class="answer" aria-live="polite"><div><h3 id="m-title">September: bear hunts start mid-month</h3><p id="m-text">Our hunts run from mid-September to the end of October.</p></div><a class="btn" id="m-link" href="${to.hunt}">See the bear hunt</a></div>
+<section class="ground" id="trip"><div class="wrap">
+  <div class="board" data-reveal>${rough}${poles}${walker}
+    <div class="poster">${img('trip.webp', 'Lee in an orange cap and vest, kneeling behind a black bear on the fallen leaves', 1300, 1525)}<h2><span class="sign">Two-day</span> <span class="big">Black <br>bear <br>hunt</span></h2>
+      <div class="hang">${rope}${slice}<p><b>${price}</b>per person,<br>plus tax</p></div></div>
+    <div class="pack"><h3>The whole package</h3><ul>
+      <li>${icons.leaf}<div>${whole(hunt.season)}<small>We confirm the dates with you, because the province sets new ones every year.</small></div></li>
+      <li>${icons.cap}<div>Up to four hunters<small>Come on your own or bring your friends.</small></div></li>
+      <li>${icons.cabin}<div>Guides, bunks and meals<small>They’re all in the price.</small></div></li>
+      <li>${icons.tag}<div>Your licence and your gear<small>Those are the two things you bring.</small></div></li></ul>
+      <div class="row"><a class="btn" href="${to.contact}">Book now</a><a class="btn ghost" href="${to.hunt}">See the bear hunt</a></div></div>
   </div>
-  <p class="note">These are our hunt dates, set inside the province’s 2026 season. The province sets new dates every year, and we confirm them before you book.</p>
 </div></section>
 
 <section id="guides"><div class="wrap">
@@ -189,7 +210,6 @@ page('index.html', {
 <section class="band lake"><div class="wrap"><h2>${price}</h2><p><b>Per person, for a two-day bear hunt</b>Guiding, the cabin and your meals are in the price. <a href="${to.prices}">Prices</a> are in Canadian dollars, and tax is on top. To book, email ${mail} or <a href="${to.contact}#call">set up a call</a>.</p><a class="btn" href="${to.contact}">Book now</a></div></section>`);
 
 /* ---------- the hunt ---------- */
-const whole = t => t.replace(/mid-\w+/i, w => `<span class="nb">${w}</span>`); // keeps "mid-September" on one line
 const facts = rows => `<dl class="facts"><div class="wrap">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</div></dl>`;
 const rules = rows => `<ul class="rules">${rows.map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join('')}</ul>`;
 

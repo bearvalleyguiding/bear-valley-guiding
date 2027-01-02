@@ -9,24 +9,6 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (nav.classList.contains('open')) menu.focus(); setMenu(false); } });
   nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
 
-  // Season board
-  const cal = $('.cal');
-  if (cal) {
-    const names = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-    const months = $$('.months button'), bar = $('.bar'), title = $('#m-title'), text = $('#m-text'), link = $('#m-link');
-    const pick = m => {
-      const on = m >= +bar.dataset.a && m <= +bar.dataset.b;
-      months.forEach((b, i) => b.setAttribute('aria-pressed', i + 1 === m));
-      bar.classList.toggle('off', !on);
-      title.textContent = names[m - 1] + ': ' + (!on ? 'no hunts' : m === 9 ? 'bear hunts start mid-month' : 'bear hunts');
-      text.innerHTML = on ? 'Our hunts run from <span class="nb">mid-September</span> to the end of October.' : 'This is a good month to book for the fall.';
-      link.textContent = on ? 'See the bear hunt' : 'Book now';
-      link.href = on ? '/nova-scotia-black-bear-hunt' : '/contact';
-    };
-    months.forEach((b, i) => b.addEventListener('click', () => pick(i + 1)));
-    pick(9);
-  }
-
   // Group total on the prices page
   const step = $('.step');
   if (step) {

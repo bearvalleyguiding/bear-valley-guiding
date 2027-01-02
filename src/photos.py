@@ -2,7 +2,7 @@
 Run: python3 src/photos.py <folder holding hero, waterfowl, salmon, the camp photos front, side, kitchen, table, fall and the blind photos outside, view, gun>"""
 import sys
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageEnhance
 src, out = Path(sys.argv[1]), Path(__file__).resolve().parent.parent / "site" / "img"
 # output: (source, width:height, where to centre the crop 0..1 across and down, widest output)
 cuts = {
@@ -29,7 +29,7 @@ im.thumbnail((2000, 2000))
 im.save(out / "lake.webp", quality=80, method=6)
 print("lake", im.size)
 
-# Real photos of the camp and the blind. Each box is left, top, right, bottom on the 1500 x 2000 originals. Nothing else is changed in them.
+# Real photos of the camp, the blind and Lee with his bear. Each box is left, top, right, bottom on the 1500 x 2000 originals. Nothing else is changed in them.
 camp = {
     "camp-front": ("front", (0, 40, 1500, 1915), 1000),
     "camp-deck": ("side", (200, 260, 1480, 1860), 1000), "camp-kitchen": ("kitchen", (60, 130, 1480, 1905), 1000),
@@ -38,9 +38,12 @@ camp = {
     # The rail in "view" has writing on it below 1250, so both cuts stop above that.
     "blind-view-wide": ("view", (0, 440, 1500, 1083), 1500), "blind-view-tall": ("view", (330, 0, 1310, 1225), 1000),
     "blind-rifle": ("gun", (0, 150, 1500, 1350), 1200),
+    "trip": ("lee-bear", (0, 150, 1500, 1910), 1300),
 }
 for name, (photo, box, wide) in camp.items():
     im = Image.open(next(src.glob(photo + ".*"))).convert("RGB").crop(box)
     im = im.resize((wide, round(wide * im.height / im.width)), Image.LANCZOS)
+    if name == "trip":  # shot in the shade, so the whole picture is brightened a little
+        im = ImageEnhance.Color(im.point([round(255 * (i / 255) ** .86) for i in range(256)] * 3)).enhance(1.06)
     im.save(out / f"{name}.webp", quality=68, method=6)
     print(name, im.size, (out / f"{name}.webp").stat().st_size // 1024, "KB")
